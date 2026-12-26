@@ -1,0 +1,19 @@
+{
+  "singleQuote": true,
+  "semi": false,
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": "**/*.vue",
+      "options": {
+        "singleAttributePerLine": true
+      }
+    },
+    {
+      "files": "**/*.html",
+      "options": {
+        "printWidth": 140
+      }
+    }
+  ]
+}

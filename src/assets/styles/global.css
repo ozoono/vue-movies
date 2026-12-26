@@ -1,0 +1,136 @@
+body {
+  margin: 0;
+  background-color: var(--background-primary);
+  font-size: 100%;
+  color-scheme: dark;
+}
+
+#app {
+  font-family: var(--font-primary), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: var(--color-link);
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+a:focus-visible {
+  outline: 1px solid var(--color-link-hover);
+  outline-offset: 0.25rem;
+}
+
+.text-link {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--link-underline-offset);
+}
+
+.text-link:focus-visible {
+  outline: 1px solid var(--color-link-hover);
+  outline-offset: 0.25rem;
+  border-radius: 0.125rem;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--background-border);
+  background-color: var(--background-header);
+  backdrop-filter: blur(1rem);
+}
+
+.app-content {
+  box-sizing: border-box;
+  min-height: calc(100vh - 12rem);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 1.5rem var(--page-gutter) 3rem;
+}
+
+.app-footer {
+  border-top: 1px solid var(--background-border);
+}
+
+.message {
+  margin: 0 0 1.5rem;
+  color: var(--color-menu);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.message button {
+  margin-left: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--background-border);
+  border-radius: 0.375rem;
+  color: var(--color-text-primary);
+  background: var(--background-input);
+  cursor: pointer;
+}
+
+.message button:hover {
+  border-color: var(--color-primary);
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clearfix::after {
+  content: '';
+  clear: both;
+  display: table;
+}
+
+@media (min-width: 640px) {
+  .app-content {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .catalog-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .catalog-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

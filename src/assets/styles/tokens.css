@@ -1,0 +1,40 @@
+:root {
+  --color-primary: #ff824f;
+  --color-secondary: var(--color-primary);
+  --color-tertiary: #ffd08a;
+  --color-tags: #83462e;
+  --color-text-primary: #f5f4f0;
+  --color-text-secondary: #fff;
+  --color-menu: #9aa1b3;
+  --color-link: var(--color-tertiary);
+  --color-link-hover: #ffe5bf;
+  --link-underline-offset: 0.25rem;
+  --background-primary: #141721;
+  --background-secondary: #1d2230;
+  --background-border: #2c3241;
+  --background-input: #1d2230;
+  --background-input-border: #3b4254;
+  --background-header: rgb(20 23 33 / 95%);
+  --background-active: var(--color-primary);
+  --poster-border: rgb(255 255 255 / 5%);
+  --poster-shadow: rgb(0 0 0 / 20%);
+  --poster-shadow-active: rgb(255 130 79 / 15%);
+  --rank-background: rgb(20 23 33 / 40%);
+  --rank-border: rgb(255 255 255 / 12%);
+  --rank-shadow: #000;
+  --modal-color-shadow: rgb(0 0 0 / 70%);
+  --modal-background: var(--background-secondary);
+  --modal-background-overlay: rgb(0 0 0 / 85%);
+  --scrollbar-color-thumb: #555;
+  --scrollbar-color-track: #999;
+  --font-primary: system-ui;
+  --font-secondary: var(--font-primary);
+  --content-width: 72.5rem;
+  --page-gutter: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --page-gutter: 2rem;
+  }
+}
