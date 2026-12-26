@@ -1,36 +1,42 @@
-<template>
-  <ul>
-    <ItemCard 
-      v-for="(item, index) in results" 
-      :key="index" 
-      :item="item" 
-      :type="type" 
-      v-on='$listeners'/>
-  </ul>
-</template>
-
-<script>
+<script setup lang="ts">
+import { computed } from 'vue'
 import ItemCard from '@/components/ItemCard.vue'
+import type { CatalogItem, CatalogSelection } from '@/types/catalog.types.ts'
 
-export default {
-  name: 'ItemList',
-  components: {
-    ItemCard
+const props = withDefaults(
+  defineProps<{
+    results: CatalogItem[]
+    showType?: boolean
+    ranked?: boolean
+  }>(),
+  {
+    showType: false,
+    ranked: false,
   },
-  props: {
-    results: Array,
-    type: String
-  }
+)
+const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
+const cards = computed(() =>
+  props.results.map((item, index) => ({
+    key: `${item.type}-${item.id}`,
+    item,
+    rank: props.ranked ? index + 1 : undefined,
+  })),
+)
+
+function viewDetail(selection: CatalogSelection) {
+  emit('item-clicked', selection)
 }
 </script>
 
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped>
-  ul {
-    display: flex;   
-    flex-wrap: wrap; 
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-</style>
+<template>
+  <ul class="catalog-grid">
+    <ItemCard
+      v-for="card in cards"
+      :key="card.key"
+      :item="card.item"
+      :show-type="showType"
+      :rank="card.rank"
+      @item-clicked="viewDetail"
+    />
+  </ul>
+</template>

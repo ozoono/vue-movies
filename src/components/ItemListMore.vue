@@ -1,51 +1,50 @@
+<script setup lang="ts">
+defineProps<{ loading: boolean; loadMore: boolean }>()
+const emit = defineEmits<{ 'view-more': [] }>()
+
+function viewMoreData() {
+  emit('view-more')
+}
+</script>
+
 <template>
   <div>
-    <div v-show="loadMore" class="more-container">
+    <div
+      v-if="loadMore"
+      class="more-container"
+    >
       <span v-if="loading">Loading...</span>
-      <a href="#" @click.prevent="viewMoreData"  v-else>
+      <a
+        v-else
+        href="#"
+        @click.prevent="viewMoreData"
+      >
         <span>Load more results</span>
       </a>
     </div>
   </div>
 </template>
 
-<script>
-    export default {
-      name: 'ItemListMore',
-      props:[
-        'loading',
-        'loadMore'
-      ],
-      methods:{
-        viewMoreData(){
-          this.$emit('view-more');
-        }
-      }
-    }
-</script>
-
-<style lang="scss" scoped>
+<style scoped>
 .more-container {
   text-align: center;
-  margin-top: 2em;
+  margin-top: 2rem;
+}
 
-  a {
-    display: inline-block;
-    padding: 10px 0;
-    border: 1px solid $background-border;
-    width: 10em;
-    outline: 0;
-    color: $color-menu;
-    background-color: transparent;
-    font-size: 0.8em;
-    font-family: "Ubuntu Mono", monospace;
-    text-decoration: none;
-    cursor: pointer;
+.more-container a {
+  display: inline-block;
+  padding: 10px 0;
+  border: 1px solid var(--background-border);
+  border-radius: 0.5rem;
+  width: 10rem;
+  background-color: transparent;
+  font-size: 1rem;
+  font-family: var(--font-primary), sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
 
-    &:hover {
-      border-color: $color-text-secondary;
-      color: $color-text-secondary;
-    }
-  }
+.more-container a:hover {
+  border-color: var(--color-link-hover);
 }
 </style>

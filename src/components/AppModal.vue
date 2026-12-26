@@ -1,169 +1,103 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted } from 'vue'
+import AppIcon from './AppIcon.vue'
+import TitleDetails from './TitleDetails.vue'
+import { useDetailQuery } from '@/queries/catalog.queries.ts'
+import { errorMessage } from '@/services/api.ts'
+import type { TitleSelection } from '@/types/catalog.types.ts'
+
+const props = defineProps<{ selection: TitleSelection }>()
+const emit = defineEmits<{ 'close-modal': [] }>()
+const {
+  data: itemInfo,
+  error,
+  asyncStatus,
+  refetch,
+} = useDetailQuery(() => props.selection)
+const titleInfo = computed(() => {
+  const info = itemInfo.value
+  return info && info.type !== 'person' ? info : undefined
+})
+const message = computed(() =>
+  error.value ? errorMessage(error.value) : 'Loading ...',
+)
+const isLoading = computed(() => asyncStatus.value === 'loading')
+
+function closeModal() {
+  emit('close-modal')
+}
+
+function retry() {
+  if (!isLoading.value) void refetch()
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closeModal()
+}
+
+onMounted(() => document.addEventListener('keydown', handleKeydown))
+onUnmounted(() => document.removeEventListener('keydown', handleKeydown))
+</script>
+
 <template>
-  <div class="modal">
-    <div class="overlay" @click="closeModal"></div>
+  <div
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Movie or TV show details"
+  >
+    <div
+      class="overlay"
+      @click="closeModal"
+    ></div>
     <div class="modal_content">
       <div class="item_content clearfix">
-        <template v-if="showItemInfo">
-          <aside class="poster">
-            <figure>
-              <img :src="urlImg" />
-            </figure>
-            <ScoreIndicator 
-              :score="itemInfo.vote_average" 
-              size="82"
-              stroke-width="5"
-              stroke-color="#ff6633"
-            />
-            <i>Vote Average</i>
-          </aside>
-
-          <section class="info">
-            <h1>{{ itemInfo.title }}</h1>
-
-            <p>{{ itemInfo.overview}}</p>
-
-            <h2 class="label">
-              <font-awesome-icon 
-                :icon="icon" 
-                size="1x" 
-                class="icon" />&nbsp;
-                {{ dateLabel }}</h2>
-            <p>{{ this.date }}</p>
-
-            <h2 class="label">Genres</h2>
-            <ul>
-              <li v-for="(g, index) in genres" :key="index">{{ g }}</li>
-            </ul>
-
-            <h2 class="label">CAST</h2>
-            <p>{{ itemInfo.cast }}</p>
-
-            <h2 class="label">Website</h2>
-            <p class="web" v-if="itemInfo.homepage != null">
-              <a :href="itemInfo.homepage">{{ itemInfo.homepage}}</a>
-            </p>
-          </section>
-        </template>
-        <template v-else>Loading ...</template>
+        <TitleDetails
+          v-if="titleInfo"
+          :item="titleInfo"
+        />
+        <template v-else-if="isLoading">{{ message }}</template>
+        <div v-if="error">
+          <p>{{ message }}</p>
+          <button
+            type="button"
+            :disabled="isLoading"
+            @click="retry"
+          >
+            Try again
+          </button>
+        </div>
       </div>
-      <button title="Close" class="close_modal" @click="closeModal">
-        <font-awesome-icon icon="times" transform="shrink-6" size="1x" />
+      <button
+        type="button"
+        title="Close"
+        aria-label="Close details"
+        class="close_modal"
+        @click="closeModal"
+      >
+        <AppIcon
+          name="xmark"
+          :size="1.5"
+        />
       </button>
     </div>
   </div>
 </template>
 
-<script>
-import ScoreIndicator from '@/components/ScoreIndicator';
-import { mapState, mapGetters } from 'vuex';
-import dayjs from 'dayjs'
+<style scoped>
+.item_content {
+  padding: 2rem;
+}
 
-export default {
-  name: 'Modal',
-  components: { ScoreIndicator },
-  computed: {
-    ...mapState(['type', 'itemInfo']),
-    ...mapGetters(['imgPath']),
-    showItemInfo() {
-      return !Object.keys(this.itemInfo).length ? false : true;
-    },
-    urlImg() {
-      return this.itemInfo.poster_path != null
-        ? `${this.imgPath}${this.itemInfo.poster_path}`
-        : require('@/assets/images/poster-not-available.png');
-    },
-    genres() {
-      return this.itemInfo.genres.map(g => g.name.toUpperCase());
-    },
-    date(){
-      return (this.itemInfo.year) ? dayjs(this.itemInfo.year).format('MMM D, YYYY') : ''
-    },
-    dateLabel() {
-      return this.itemInfo.type == 'movie' ? 'Release date' : 'First air date';
-    },
-    icon(){
-      return this.itemInfo.type == 'movie' ? 'film' : 'tv';
-    }
-  },
-  methods: {
-    closeModal() {
-      this.$emit('close-modal');
-    }
-  }
-};
-</script>
-
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style lang="scss" scoped>
-figure {
-  margin: 0 0 1em;
-}
-img {
-  width: 100%;
-  height: auto;
-}
-h1 {
-  margin-top: 0;
-  font-size: 2em;
-  color: $color-primary;
-}
-ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-}
-li {
-  display: inline;
-  padding: 4px;
-  margin-right: 5px;
-
-  background-color: $color-tags;
-  color: $color-text-secondary;
-  font-size: 0.9em;
-}
-p {
+.item_content p {
   margin: 0;
   line-height: 1.4;
 }
-button {
-  color: $color-text-secondary;
-}
-a {
-  display: inline-block;
-  color: $color-text-secondary;
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px dotted $color-text-secondary;
 
-  &:hover {
-    color: $color-primary;
-  }
+button {
+  color: var(--color-text-secondary);
 }
-.item_content {
-  padding: 2em;
-}
-.poster{
-  display: block;
-  margin-bottom: 2em;
-  text-align: center;
-}
-.info {
-  display: block;
-}
-.label {
-  margin: 2em 0 0.2em;
-  font-family: $font-secondary, sans-serif;
-  color: $color-secondary;
-  font-size: 1em;
-  text-transform: uppercase;
-}
-.web a {
-  max-width: 90%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+
 .modal {
   position: fixed;
   left: 0;
@@ -171,79 +105,76 @@ a {
   width: 100%;
   height: 100%;
   z-index: 990;
-
-  .overlay {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 995;
-    background: $modal-background-overlay;
-  }
-
-  .modal_content {
-    z-index: 999;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: $modal-background;
-    box-shadow: 0 1px 5px $modal-color-shadow;
-    text-align: left;
-    border-radius: 4px;
-    width: 780px; /* This just a default width */
-    max-width: 90%;
-    max-height: 90%;
-    overflow-y: auto;
-
-    .buttons_wrapper {
-      padding: 20px;
-    }
-
-    &::-webkit-scrollbar {
-      border-radius: 10px;
-      width: 8px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: $scrollbar-color-thumb;
-      border-radius: 10px;
-    }
-
-    &::-webkit-scrollbar-track {
-      border-radius: 10px;
-      background: $scrollbar-color-track;
-    }
-  }
-
-  .close_modal {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    cursor: pointer;
-    font-size: 18px;
-    background: none;
-    border: none;
-    transition: opacity 0.2s ease;
-
-    &:hover {
-      color: $color-primary;
-    }
-  }
 }
 
-@include sm {
-  .poster {
-    float: left;
-    margin: 0;
-    width: 33%;
-    text-align: center
-  }
-  .info{
-    display: block;
-    padding-left: 2em;
-    margin-left: 33%;    
-  }
+.modal .overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 995;
+  background: var(--modal-background-overlay);
+}
+
+.modal .modal_content {
+  z-index: 999;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--modal-background);
+  box-shadow: 0 1px 5px var(--modal-color-shadow);
+  text-align: left;
+  border-radius: 0.75rem;
+  width: 780px;
+  max-width: 90%;
+  max-height: 90%;
+  overflow-y: auto;
+}
+
+.modal .modal_content .buttons_wrapper {
+  padding: 20px;
+}
+
+.modal .modal_content::-webkit-scrollbar {
+  border-radius: 10px;
+  width: 8px;
+}
+
+.modal .modal_content::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-color-thumb);
+  border-radius: 10px;
+}
+
+.modal .modal_content::-webkit-scrollbar-track {
+  border-radius: 10px;
+  background: var(--scrollbar-color-track);
+}
+
+.modal .close_modal {
+  position: absolute;
+  right: 0.375rem;
+  top: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--color-link);
+  cursor: pointer;
+  background: none;
+  border: none;
+  transition: color 0.15s ease;
+}
+
+.modal .close_modal:hover {
+  color: var(--color-link-hover);
+}
+
+.modal .close_modal:focus-visible {
+  outline: 1px solid var(--color-link-hover);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
 }
 </style>

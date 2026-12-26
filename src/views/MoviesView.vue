@@ -1,72 +1,51 @@
-<template>
-  <div>
-    <h2 class="title">
-      <font-awesome-icon 
-        icon="film" 
-        size="1x" />&nbsp;
-        Upcoming Movies
-      </h2>
-    <ItemList :results="results" type="movie" @item-clicked="viewDetailInfo" />
-    <ItemListMore :loading="loading" :loadMore="loadMore" @view-more="fetchData('MORE')"/>
-  </div>
-</template>
+<script setup lang="ts">
+import CatalogHeading from '@/components/CatalogHeading.vue'
+import ItemList from '@/components/ItemList.vue'
+import ItemListMore from '@/components/ItemListMore.vue'
+import { useUpcomingQuery } from '@/queries/catalog.queries.ts'
+import { useCatalogList } from '@/composables/useCatalogList.ts'
+import type { CatalogSelection } from '@/types/catalog.types.ts'
 
-<script>
-import ItemList from "@/components/ItemList";
-import ItemListMore from "@/components/ItemListMore";
-import AppServices from "@/services/AppServices";
-import { viewDetailMixin } from "@/mixins/viewDetailMixin";
+const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
+const { results, loading, message, hasNextPage, error, loadMore, retry } =
+  useCatalogList(useUpcomingQuery())
 
-export default {
-  name: 'MoviesView',
-  mixins: [viewDetailMixin],
-  components: {
-    ItemList,
-    ItemListMore
-  },
-  data() {
-    return {
-      page: 1,
-      loading: false,
-      error: '',
-      results: [],
-      totalPages: null
-    };
-  },
-  computed: {
-    loadMore() {
-      return this.totalPages > this.page ? true : false;
-    },
-    showMessage() {
-      return this.searching || this.error != '' ? true : false;
-    }
-  },
-  created(){
-    this.fetchData('INIT');
-  },
-  methods: {
-    async fetchData(action) {
-      if (action == 'INIT') {
-        this.page = 1;
-      } else {
-        this.page++;
-        this.loading = true;
-      }
-
-      try {
-        const response = await AppServices.getMoviesUpcoming(this.page);
-        this.results = this.results.concat(response.data.results);
-        this.totalPages = response.data.total_pages;
-      } catch (e) {
-        if (action == 'MORE') this.page--;
-        this.error = e;
-      } finally {
-        this.loading = false;
-      }
-    }
-  }
-};
+function viewDetail(selection: CatalogSelection) {
+  emit('item-clicked', selection)
+}
 </script>
 
-<style lang="scss" scoped>
-</style>
+<template>
+  <div>
+    <CatalogHeading
+      title="Upcoming"
+      accent="Movies"
+      icon="film"
+      subtitle="Discover upcoming movie releases."
+    />
+    <div
+      v-if="message"
+      class="message"
+      role="status"
+    >
+      {{ message }}
+      <button
+        v-if="error"
+        type="button"
+        :disabled="loading"
+        @click="retry"
+      >
+        Try again
+      </button>
+    </div>
+    <ItemList
+      :results="results"
+      @item-clicked="viewDetail"
+    />
+    <ItemListMore
+      :loading="loading"
+      :load-more="hasNextPage"
+      @view-more="loadMore"
+    />
+  </div>
+</template>

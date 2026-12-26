@@ -1,64 +1,38 @@
+<script setup lang="ts">
+import GitHubLink from './GitHubLink.vue'
+</script>
+
 <template>
   <div class="footer">
-    <ul>
-      <li>&#10004; Created with Vue.js</li>
-      <li>
-        Data from
-        <a href="https://www.themoviedb.org/documentation/api">The Movie DB</a>
-      </li>
-      <li>
-        <a href="https://github.com/ozoono/vue-movies">Repo on github</a>
-      </li>
-      <li>
-        &copy; by
-        <a href="https://github.com/ozoono/">ozoono</a>
-      </li>
-    </ul>
+    <p class="source">
+      Data from
+      <a
+        href="https://www.themoviedb.org/documentation/api"
+        class="text-link"
+        >The Movie DB</a
+      >
+    </p>
+    <GitHubLink
+      href="https://github.com/ozoono/vue-movies"
+      username="ozoono"
+    />
   </div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--content-width);
   margin: 0 auto;
-  padding: 4em 0;
-  text-align: center;
-  font-size: 0.9em;
+  padding: 1.5rem var(--page-gutter);
+  box-sizing: border-box;
+  font-size: 0.75rem;
 }
-ul {
-  list-style: none;
-  margin: 0;
-  padding: 0
-}
-li {
-  display: block;
-  padding: 1em;
-}
-a {
-  color: $color-text-primary;
-  text-decoration: dotted underline;
-  &:hover {
-    color: $color-text-secondary;
-    background-color: $color-primary;
-    text-decoration: none;
-  }
-}
-@include sm {
-  .footer{
-    max-width: 1000px;
-  }
-  ul{
-    display: flex;
-  }
-  li {
-    display: inline;
-    padding-right: 2em;
-    text-align: left;
 
-    &:last-child{
-      flex-grow: 1;
-      padding-right: 1em;
-      text-align: right;
-    }
-  }
+.source {
+  margin: 0;
 }
 </style>

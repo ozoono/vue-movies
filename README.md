@@ -1,19 +1,63 @@
 # vue-movies
-> Movies & TV Shows web app developed with [Vue.js 2](http://vuejs.org/guide/), [Vuex](https://github.com/vuejs/vuex) and [Vue-router](https://router.vuejs.org/). 
+
+[![Vue 3](https://img.shields.io/badge/Vue.js-3-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![Pinia Colada](https://img.shields.io/badge/Pinia_Colada-FFD859?style=for-the-badge&logo=pinia&logoColor=black)](https://pinia-colada.esm.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white)](https://eslint.org/)
+[![Prettier](https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black)](https://prettier.io/)
+
+> A movie, TV show and people explorer built with Vue 3, Composition API and TypeScript. Browse top-rated titles, discover upcoming movies and TV shows currently on air, and explore popular people. Search across the catalog and load more results as you explore.
+>
+> Open any title to view its synopsis, release or first-air date, genres, cast and average rating without leaving the current page. People have their own profiles with biographies and filmographies. Catalog information and images are provided by [TMDB](https://www.themoviedb.org/).
 
 <p align="center">
-	<a href="https://ozoono.github.io/vue-movies/" target="_blank">
- 		<img src="https://raw.githubusercontent.com/ozoono/vue-movies/master/docs/screenshot.png" alt="vue-movies website" />
- 		<br/>
- 		- Live web -
- 	</a>
+  <img src="./docs/screenshot.png" alt="Vue Movies & TV Shows" width="684" />
 </p>
 
-## Other dependencies
- - [`axios`](https://github.com/axios/axios)
- - [`day.js`](https://github.com/iamkun/dayjs)
+<p align="center">
+  <a href="https://ozoono.github.io/vue-movies/">Live demo</a>
+</p>
+
+## Stack
+
+- Vue 3 with Composition API.
+- TypeScript.
+- Vite.
+- Vue Router.
+- Pinia Colada.
+- ESLint.
+- Prettier.
+- Vitest.
+- Vue Test Utils.
+- [Node.js 26.15.1](https://nodejs.org/en/download/current).
 
 ## Notes
-* Built using  [`vue-cli`](https://github.com/vuejs/vue-cli) (Vue CLI 3)
 
-* Movies & TV shows data from [`The Movie DB API`](https://www.themoviedb.org/documentation/api). You need to signup to get a personal free key to start using the API.
+- [Pinia Colada](https://pinia-colada.esm.dev/) caches API requests and paginated results to avoid repeated requests. The cache resets on page reload.
+
+## Configuration
+
+Fetching movie, TV show and people data requires a personal [TMDB API key](https://www.themoviedb.org/settings/api). Create a local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+Set `VITE_TMDB_API_KEY` in `.env.local` before starting the app or creating a production build.
+
+## Run locally
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the local URL shown in the terminal.
+
+## Build
+
+```bash
+npm run build
+npm run preview
+```

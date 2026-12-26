@@ -1,7 +1,74 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
+const props = withDefaults(
+  defineProps<{
+    score: number
+    size?: number
+    strokeWidth?: number
+  }>(),
+  { size: 82, strokeWidth: 5 },
+)
+
+const progress = ref(0)
+const duration = 900
+let frame: number | undefined
+const center = computed(() => Math.floor(props.size / 2))
+const radius = computed(() => Math.max(0, center.value - props.strokeWidth))
+const safeScore = computed(() =>
+  Number.isFinite(props.score) ? Math.min(10, Math.max(0, props.score)) : 0,
+)
+const hasScore = computed(() => safeScore.value > 0)
+const strokePathStyles = computed(() => ({
+  stroke: hasScore.value ? 'var(--color-primary)' : 'var(--color-menu)',
+  strokeWidth: props.strokeWidth,
+}))
+const strokeFillStyles = computed(() => {
+  const circumference = 2 * Math.PI * radius.value
+  return {
+    ...strokePathStyles.value,
+    strokeDasharray: circumference,
+    strokeDashoffset:
+      circumference * (1 - (safeScore.value * progress.value) / 10),
+  }
+})
+const displayedScore = computed(() =>
+  (safeScore.value * progress.value).toFixed(2),
+)
+const valueInt = computed(() =>
+  hasScore.value ? `${displayedScore.value.split('.')[0]}.` : 'N/A',
+)
+const valueDec = computed(() =>
+  hasScore.value ? displayedScore.value.split('.')[1] : '',
+)
+
+function animate() {
+  if (frame !== undefined) cancelAnimationFrame(frame)
+  progress.value = 0
+  if (!hasScore.value) return
+  const start = performance.now()
+  function step(now: number) {
+    progress.value = Math.min(1, (now - start) / duration)
+    if (progress.value < 1) frame = requestAnimationFrame(step)
+  }
+  frame = requestAnimationFrame(step)
+}
+
+onMounted(animate)
+watch(safeScore, animate)
+onUnmounted(() => {
+  if (frame !== undefined) cancelAnimationFrame(frame)
+})
+</script>
+
 <template>
   <div class="display">
     <div class="circle">
-      <svg :width="size" :height="size" class="circle__svg">
+      <svg
+        :width="size"
+        :height="size"
+        class="circle__svg"
+      >
         <circle
           :cx="center"
           :cy="center"
@@ -26,103 +93,32 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'ScoreIndicator',
-  props: [
-    'score', 'size', 'strokeWidth', 'strokeColor'
-  ],
-  data() {
-    return {
-      strokeDasharray: 0,
-      strokeDashoffset: 0,
-      transitionDuration: 0,
-      valueInt: '0.',
-      valueDec: '00'
-    };
-  },
-  computed: {
-    center(){
-      return Math.floor(this.size / 2)
-    },
-    radius(){
-      return this.center - this.strokeWidth
-    },
-    strokePathStyles() {
-      return {
-        stroke: this.strokeColor,
-        'stroke-width': this.strokeWidth
-      };
-    },
-    strokeFillStyles() {
-      return {
-        stroke: this.strokeColor,
-        'stroke-width': this.strokeWidth,
-        'stroke-dasharray': this.strokeDasharray,
-        'stroke-dashoffset': this.strokeDashoffset,
-        transition: `stroke-dashoffset ${this.transitionDuration}ms ease`
-      };
-    }
-  },
-  created() {
-    this.animateCircle();
-    this.animateValue();
-  },
-  methods: {
-    animateCircle() {
-      const circumference = 2 * Math.PI * this.radius;
-      const score = parseFloat(this.score);
-      const offset = circumference * ((10 - score) / 10);
-
-      this.strokeDasharray = circumference;
-      this.strokeDashoffset = circumference;
-      this.transitionDuration = 900;
-      setTimeout(() => (this.strokeDashoffset = offset), 100);
-    },
-    animateValue() {
-      let [int, dec] = String(this.score).split('.');
-      [int, dec] = [Number(int), Number(dec)];
-      if (dec < 10) dec = dec * 10;
-      const decPoint = (dec > 0) ? '.' : '';
-
-      this.increaseValue(int, 'int', decPoint);
-      (dec > 0) ? this.increaseValue(dec, 'dec') : this.valueDec = '';
-    },
-    increaseValue(value, type, decPoint=''){
-      let interval = this.transitionDuration / value,
-          counter = 0;
-
-      let increaseInterval = setInterval(() => {
-        if (counter === value) { window.clearInterval(increaseInterval); }
-        (type == 'int') ? this.valueInt = counter + decPoint : this.valueDec = counter;
-        counter++;
-      }, interval)
-    }
-  }
-};
-</script>
-
-<style lang="scss" scoped>
+<style scoped>
 .display {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
+
 .circle {
   position: relative;
 }
+
 .circle__svg {
   transform: rotate(-90deg);
 }
+
 .circle__progress {
   fill: none;
   stroke-opacity: 0.3;
   stroke-linecap: round;
 }
+
 .circle__progress--fill {
   stroke-opacity: 1;
 }
+
 .percent {
   width: 100%;
   top: 50%;
@@ -130,14 +126,15 @@ export default {
   position: absolute;
   font-weight: bold;
   text-align: center;
-  line-height: 2em;
+  line-height: 2rem;
   transform: translate(-50%, -50%);
 }
 
 .percent__int {
-  font-size: 1.8em;
+  font-size: 1.8rem;
 }
+
 .percent__dec {
-  font-size: 1.4em;
+  font-size: 1.4rem;
 }
 </style>

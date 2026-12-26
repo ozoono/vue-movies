@@ -1,105 +1,69 @@
-<template>
-  <div id="app">
-    <header>
-      <AppNavigation />
-    </header>
-{{ }}
-    <section>
-      <keep-alive>
-        <router-view :key="$route.fullPath" @open-modal="toggleModal" />
-      </keep-alive>
-      <AppModal v-if="showModal" @close-modal="toggleModal"></AppModal>
-    </section>
+<script setup lang="ts">
+import { computed, shallowRef, watch } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
+import AppNavigation from '@/components/AppNavigation.vue'
+import AppFooter from '@/components/AppFooter.vue'
+import AppModal from '@/components/AppModal.vue'
+import { useConfigurationQuery } from '@/queries/catalog.queries.ts'
+import { errorMessage } from '@/services/api.ts'
+import type { CatalogSelection, TitleSelection } from '@/types/catalog.types.ts'
 
-    <footer>
-      <AppFooter />
-    </footer>
-  </div>
-</template>
+const router = useRouter()
+const route = useRoute()
+const selection = shallowRef<TitleSelection | null>(null)
+const configuration = useConfigurationQuery()
+const configurationError = computed(() =>
+  configuration.error.value ? errorMessage(configuration.error.value) : '',
+)
 
-<script>
-import AppNavigation from '@/components/AppNavigation.vue';
-import AppFooter from '@/components/AppFooter.vue';
-import AppModal from '@/components/AppModal.vue';
-
-export default {
-  name: 'app',
-  components: {
-    AppNavigation,
-    AppFooter,
-    AppModal
-  },
-  data() {
-    return {
-      showModal: false
-    };
-  },
-  created() {
-    this.loadInitialData();
-  },
-  methods: {
-    loadInitialData() {
-      try {
-        this.$store.dispatch('getInitialData');
-      } catch (e) {
-        this.error = 'Error: configuration not loaded';
-      }
-    },
-    toggleModal() {
-      this.showModal = !this.showModal;
-    }
+function viewDetail(item: CatalogSelection) {
+  if (item.type === 'person') {
+    closeModal()
+    void router.push({ name: 'person', params: { id: item.id } })
+    return
   }
-};
+  selection.value = { id: item.id, type: item.type }
+}
+
+function closeModal() {
+  selection.value = null
+}
+
+function retryConfiguration() {
+  void configuration.refetch()
+}
+watch(() => route.fullPath, closeModal)
 </script>
 
-<style lang="scss">
-@import url(https://fonts.googleapis.com/css?family=Ubuntu+Mono|Titillium+Web:200&display=swap);
-
-body {
-  margin: 0;
-  padding: 0;
-  background-color: $background-primary;
-  font-size: 100%;
-}
-#app {
-  font-family: $font-primary, monospace;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  color: $color-text-primary;
-  padding: 0;
-  font-size: 1em;
-}
-header{
-  border-bottom: 1px solid $background-border;
-  background-color: $background-secondary;
-}
-section {
-  display: block;
-  min-height: 400px;
-  max-width: 1000px;
-  margin: 0 auto;
-}
-footer{
-  margin-top: 2em;
-  border-top: 1px solid $background-border;
-  background-color: $background-secondary;
-}
-.message {
-  margin: 2em 20px;
-  font-size: 0.9em;
-  text-transform: uppercase;
-}
-
-.title {
-  margin: 1em 0 1em 20px;
-  font-family: $font-secondary, sans-serif;
-  color: $color-secondary;
-  font-size: 1.5em;
-  text-transform: uppercase;
-}
-.clearfix::after {
-  content: "";
-  clear: both;
-  display: table;
-}
-</style>
+<template>
+  <div>
+    <header class="app-header"><AppNavigation /></header>
+    <main class="app-content">
+      <div
+        v-if="configurationError"
+        class="message"
+        role="alert"
+      >
+        {{ configurationError }}
+        <button
+          type="button"
+          @click="retryConfiguration"
+        >
+          Try again
+        </button>
+      </div>
+      <RouterView v-slot="{ Component }">
+        <component
+          :is="Component"
+          @item-clicked="viewDetail"
+        />
+      </RouterView>
+      <AppModal
+        v-if="selection"
+        :selection="selection"
+        @close-modal="closeModal"
+      />
+    </main>
+    <footer class="app-footer"><AppFooter /></footer>
+  </div>
+</template>

@@ -19,3 +19,9 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Additional local build artifacts
+/tmp
+/out-tsc
+/.pnp
+.pnp.js
