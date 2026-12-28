@@ -32,6 +32,7 @@ jobs:
         run: |
           npm run lint
           npm run test:unit
+          npm run format:check
       - name: Build
         env:
           VITE_TMDB_API_KEY: ${{ secrets.VITE_TMDB_API_KEY }}
