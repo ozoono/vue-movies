@@ -46,6 +46,12 @@ cp .env.example .env.local
 
 Set `VITE_TMDB_API_KEY` in `.env.local` before starting the app or creating a production build.
 
+To enable the local pre-commit hook (lint, typecheck, unit tests and format check):
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Run locally
 
 ```bash
