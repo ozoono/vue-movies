@@ -6,9 +6,9 @@ import { useDetailQuery } from '@/queries/catalog.queries.ts'
 import { errorMessage } from '@/services/api.ts'
 import type { CatalogSelection } from '@/types/catalog.types.ts'
 
+const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
 const route = useRoute()
 const router = useRouter()
-const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
 const selection = computed<CatalogSelection>(() => ({
   id: Number(route.params.id),
   type: 'person',

@@ -42,6 +42,8 @@ const valueDec = computed(() =>
   hasScore.value ? displayedScore.value.split('.')[1] : '',
 )
 
+watch(safeScore, animate)
+
 function animate() {
   if (frame !== undefined) cancelAnimationFrame(frame)
   progress.value = 0
@@ -55,7 +57,6 @@ function animate() {
 }
 
 onMounted(animate)
-watch(safeScore, animate)
 onUnmounted(() => {
   if (frame !== undefined) cancelAnimationFrame(frame)
 })

@@ -5,18 +5,10 @@ import ItemListMore from './ItemListMore.vue'
 import type { CatalogSelection, Filmography } from '@/types/catalog.types.ts'
 
 type CreditGroup = 'cast' | 'crew'
-const props = defineProps<{ credits: Filmography }>()
 const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
+const props = defineProps<{ credits: Filmography }>()
 const activeGroup = ref<CreditGroup>('cast')
 const visibleCounts = reactive({ cast: 10, crew: 10 })
-watch(
-  () => props.credits,
-  (credits) => {
-    if (credits[activeGroup.value].length) return
-    activeGroup.value = credits.cast.length ? 'cast' : 'crew'
-  },
-  { immediate: true },
-)
 const groups = computed(
   () =>
     [
@@ -46,6 +38,15 @@ const visibleCredits = computed(() =>
 const hasCredits = computed(() => activeCredits.value.length > 0)
 const hasMore = computed(
   () => visibleCounts[activeGroup.value] < activeCredits.value.length,
+)
+
+watch(
+  () => props.credits,
+  (credits) => {
+    if (credits[activeGroup.value].length) return
+    activeGroup.value = credits.cast.length ? 'cast' : 'crew'
+  },
+  { immediate: true },
 )
 
 function selectGroup(group: CreditGroup) {

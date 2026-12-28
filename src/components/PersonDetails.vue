@@ -13,8 +13,8 @@ import PersonFilmography from './PersonFilmography.vue'
 import { usePoster } from '@/composables/usePoster.ts'
 import type { CatalogSelection, PersonDetail } from '@/types/catalog.types.ts'
 
-const props = defineProps<{ person: PersonDetail }>()
 const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
+const props = defineProps<{ person: PersonDetail }>()
 const biographyViewport =
   useTemplateRef<HTMLParagraphElement>('biographyViewport')
 const biographyContent = useTemplateRef<HTMLSpanElement>('biographyContent')
@@ -40,6 +40,15 @@ const imdbUrl = computed(() => {
     : undefined
 })
 
+watch(
+  biography,
+  () => {
+    if (biographyViewport.value) biographyViewport.value.scrollTop = 0
+    updateBiographyScroll()
+  },
+  { flush: 'post' },
+)
+
 function formatDate(value: string | null) {
   const text = value?.trim()
   if (!text) return 'N/A'
@@ -58,15 +67,6 @@ function updateBiographyScroll() {
     element.scrollHeight - element.scrollTop - element.clientHeight > 1,
   )
 }
-
-watch(
-  biography,
-  () => {
-    if (biographyViewport.value) biographyViewport.value.scrollTop = 0
-    updateBiographyScroll()
-  },
-  { flush: 'post' },
-)
 
 onMounted(() => {
   updateBiographyScroll()

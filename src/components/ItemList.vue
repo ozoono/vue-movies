@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import ItemCard from '@/components/ItemCard.vue'
 import type { CatalogItem, CatalogSelection } from '@/types/catalog.types.ts'
 
+const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
 const props = withDefaults(
   defineProps<{
     results: CatalogItem[]
@@ -14,7 +15,6 @@ const props = withDefaults(
     ranked: false,
   },
 )
-const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
 const cards = computed(() =>
   props.results.map((item, index) => ({
     key: `${item.type}-${item.id}`,

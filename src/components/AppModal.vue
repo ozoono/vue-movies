@@ -6,8 +6,8 @@ import { useDetailQuery } from '@/queries/catalog.queries.ts'
 import { errorMessage } from '@/services/api.ts'
 import type { TitleSelection } from '@/types/catalog.types.ts'
 
-const props = defineProps<{ selection: TitleSelection }>()
 const emit = defineEmits<{ 'close-modal': [] }>()
+const props = defineProps<{ selection: TitleSelection }>()
 const {
   data: itemInfo,
   error,

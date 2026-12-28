@@ -38,6 +38,10 @@ export default ts.config(
     files: ['**/*.vue'],
     rules: {
       'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
+      'vue/define-macros-order': [
+        'error',
+        { order: ['defineEmits', 'defineProps'] },
+      ],
       'vue/max-attributes-per-line': ['error', { singleline: 1, multiline: 1 }],
       'vue/first-attribute-linebreak': [
         'error',

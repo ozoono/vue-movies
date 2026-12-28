@@ -9,6 +9,7 @@ import type {
   CatalogType,
 } from '@/types/catalog.types.ts'
 
+const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
 const props = withDefaults(
   defineProps<{ item: CatalogItem; showType?: boolean; rank?: number }>(),
   {
@@ -16,7 +17,6 @@ const props = withDefaults(
     rank: undefined,
   },
 )
-const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
 const urlImg = usePoster(
   () => props.item.posterPath,
   () => props.item.type,

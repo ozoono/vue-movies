@@ -16,6 +16,8 @@ const configurationError = computed(() =>
   configuration.error.value ? errorMessage(configuration.error.value) : '',
 )
 
+watch(() => route.fullPath, closeModal)
+
 function viewDetail(item: CatalogSelection) {
   if (item.type === 'person') {
     closeModal()
@@ -32,7 +34,6 @@ function closeModal() {
 function retryConfiguration() {
   void configuration.refetch()
 }
-watch(() => route.fullPath, closeModal)
 </script>
 
 <template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-defineProps<{ loading: boolean; loadMore: boolean }>()
 const emit = defineEmits<{ 'view-more': [] }>()
-
+defineProps<{ loading: boolean; loadMore: boolean }>()
 function viewMoreData() {
   emit('view-more')
 }

@@ -8,11 +8,11 @@ import { useSearchQuery } from '@/queries/catalog.queries.ts'
 import { useCatalogList } from '@/composables/useCatalogList.ts'
 import type { CatalogSelection } from '@/types/catalog.types.ts'
 
+const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
 const route = useRoute()
 const query = computed(() =>
   typeof route.query.q === 'string' ? route.query.q.trim() : '',
 )
-const emit = defineEmits<{ 'item-clicked': [selection: CatalogSelection] }>()
 const search = useSearchQuery(query)
 const {
   results,
