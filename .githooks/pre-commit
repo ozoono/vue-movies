@@ -1,7 +1,0 @@
-#!/bin/sh
-set -e
-
-npm run lint
-npm run typecheck
-npm run test:unit
-npm run format:check

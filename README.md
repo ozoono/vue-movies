@@ -30,7 +30,7 @@
 - Prettier.
 - Vitest.
 - Vue Test Utils.
-- [Node.js 26.15.1](https://nodejs.org/en/download/current).
+- [Node.js 26](https://nodejs.org/en/download/current).
 
 ## Notes
 
@@ -46,12 +46,6 @@ cp .env.example .env.local
 
 Set `VITE_TMDB_API_KEY` in `.env.local` before starting the app or creating a production build.
 
-To enable the local pre-commit hook (lint, typecheck, unit tests and format check):
-
-```bash
-git config core.hooksPath .githooks
-```
-
 ## Run locally
 
 ```bash
@@ -60,6 +54,30 @@ npm run dev
 ```
 
 Open the local URL shown in the terminal.
+
+## Quality checks
+
+`npm ci` installs the Git hooks automatically through Husky. Before each commit:
+
+- lint-staged runs ESLint autofix, then Prettier, on staged JavaScript, TypeScript and Vue files. Staged CSS, JSON, Markdown, HTML and YAML files are formatted with Prettier.
+- The global TypeScript check (`vue-tsc --noEmit`) and unit tests run next. Type checking includes unstaged working tree changes.
+
+Autofixes are staged automatically; unstaged changes are preserved. A failed check blocks the commit. The full format check runs in CI instead of the pre-commit hook.
+
+GitHub Actions runs global lint, format, types, unit tests, hook verification and build without autofix. The existing deployment remains manual.
+
+Run the same global checks locally with:
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm run test:unit
+npm run test:hooks
+npm run build
+```
+
+`npm run test:hooks` uses temporary repositories to verify autofix, preservation of unstaged changes and failure handling without creating commits or changing this repository's index.
 
 ## Build
 
